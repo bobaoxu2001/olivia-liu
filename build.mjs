@@ -11,7 +11,7 @@ const linkedin = "https://www.linkedin.com/in/oliviaLiu";
 const email = "tl3393@columbia.edu";
 const views = {
   all: {
-    label: "All work", role: "Finance, risk & data analyst", pdf: "FPA",
+    label: "All work", role: "Finance, risk & data analyst",
     intro: "I build financial models and reporting tools to help teams track spending and assess risk. My background combines enterprise risk management and information systems."
   },
   biz: {
@@ -19,14 +19,29 @@ const views = {
     intro: "I turn client requests into testable requirements. At E Fund, I automated the processing of 70,000+ fund reports, cutting turnaround from 20 days to two.",
     work: ["mycelium", "bevobnb"]
   },
-  fin: {
-    label: "Finance & FP&A", role: "Finance & FP&A analyst", pdf: "FPA",
-    intro: "I compare budgets with actual spending and model what could change a forecast. At Pronghorn, I analyzed $300K–400K in monthly travel and expense spending.",
+  finance: {
+    label: "Finance", role: "Financial analyst", pdf: "Finance",
+    intro: "I compare investments and build valuation models. At E Fund, I tracked how ten fund managers invested their own capital across five years of disclosures.",
+    work: ["nvidia", "global-payments"]
+  },
+  fpa: {
+    label: "FP&A", role: "FP&A analyst", pdf: "FPA",
+    intro: "I compare actual spending with budgets and forecasts. At Pronghorn, I mapped general ledger accounts across four departments to explain monthly variances.",
     work: ["nvidia", "global-payments"]
   },
   risk: {
     label: "Risk", role: "Risk analyst", pdf: "Risk",
     intro: "I trace how operational and financial risks affect cash flow and company value. In a Columbia team project, I modeled 15 scenarios for a payment processor.",
+    work: ["global-payments", "nvidia"]
+  },
+  controls: {
+    label: "Risk & Controls", role: "Risk & controls analyst", pdf: "RiskControls",
+    intro: "I check financial records against source documents and investigate exceptions. At E Fund, I traced discrepancies in fund disclosures and retested the corrected data.",
+    work: ["nvidia", "global-payments"]
+  },
+  treasury: {
+    label: "Treasury", role: "Treasury analyst", pdf: "Treasury",
+    intro: "I reconcile transactions and track cash movements. At Pronghorn, I matched monthly expense records across two systems and documented exceptions for finance review.",
     work: ["global-payments", "nvidia"]
   },
   data: {
@@ -36,10 +51,31 @@ const views = {
   }
 };
 
+// Cache-bust each PDF independently and preserve the approved download name.
+const manifest = JSON.parse(readFileSync("resume/manifest.json", "utf8"));
+const roles = Object.values(views).filter(view => view.pdf);
+for (const view of roles) {
+  const path = "/resume/Olivia-Liu-Resume-" + view.pdf + ".pdf";
+  const digest = createHash("sha256").update(readFileSync("." + path)).digest("hex");
+  if (digest !== manifest[view.pdf].sha256) throw new Error("Unexpected résumé file: " + path);
+  view.url = path + "?v=" + digest.slice(0,12);
+  view.download = manifest[view.pdf].download;
+}
+
 const esc = text => text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
 const icon = name => `<span class="icon" aria-hidden="true" style="--icon:url('/assets/icons/${name}.svg')"></span>`;
 const link = `<a class="text-link" href="${linkedin}" target="_blank" rel="noopener">LinkedIn ${icon("arrow-up-right")}</a>`;
-const resume = style => `<a class="${style}" href="/resume/Olivia-Liu-Resume-FPA.pdf" download data-resume>Résumé ${icon("download")}</a>`;
+const resume = style => `
+    <button type="button" class="${style}" data-choose aria-haspopup="dialog" aria-controls="resumes" hidden>Résumé ${icon("download")}</button>
+    <a class="${style}" data-resume hidden>Résumé ${icon("download")}</a>`;
+const fileLinks = roles.map(v => `<a href="${v.url}" download="${esc(v.download)}">${esc(v.label)} ${icon("download")}</a>`).join("\n    ");
+const chooser = `
+  <dialog id="resumes" aria-labelledby="resume-title">
+    <form method="dialog"><button aria-label="Close résumé list">${icon("x")}</button></form>
+    <h2 id="resume-title">Choose a résumé</h2>
+    <p>Olivia Liu · PDF</p>
+    ${fileLinks}
+  </dialog>`;
 const nav = isCase => `
   <a class="skip" href="#main">Skip to content</a>
   <header class="mast">
@@ -104,12 +140,13 @@ function page(project, content) {
 <body id="top">
   ${nav(!!project)}
   <noscript><div class="documents">Download résumé
-    ${Object.values(views).slice(1).map(v => `<a href="/resume/Olivia-Liu-Resume-${v.pdf}.pdf" download>${esc(v.label)}</a>`).join(" ")}
+    ${fileLinks}
   </div></noscript>
   <main id="main">
     ${content}
   </main>
   ${foot}
+  ${chooser}
 </body>
 </html>
 `.replace(/^[ \t]+\n/gm, "");

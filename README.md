@@ -12,4 +12,6 @@ Use Node.js 20 or newer. Update the relevant source file, run `node build.mjs` a
 - `main.js` handles filtering, URL state, navigation and copy feedback. Static HTML includes all four studies and a no-script résumé list.
 - `assets/` includes the original portrait, illustrative AI-generated project covers and skyline, locally served Newsreader and DM Sans fonts, and Lucide icons. Font and icon licenses are in the respective folders.
 
-The four tailored URLs use `?focus=biz`, `?focus=data`, `?focus=risk` or `?focus=fin`. The root shows all projects and links to the FP&A résumé. Keep `CNAME`, `.nojekyll`, existing résumé paths and the published section IDs in place. Everything in the repository is public.
+The root and unfiltered project pages present a résumé chooser. The seven tailored views download a single PDF directly from both the header and footer. Use `?focus=biz`, `?focus=data`, `?focus=finance`, `?focus=fpa`, `?focus=risk`, `?focus=controls` or `?focus=treasury`. Previously shared `?focus=fin` links continue to select FP&A.
+
+The approved filenames and SHA-256 hashes are recorded in `resume/manifest.json`. Update both the file and its hash when replacing an approved résumé. A build checks each PDF and versions the links so returning visitors get the new file. Keep `CNAME`, `.nojekyll`, existing résumé paths and the published section IDs in place. Everything in this repository is public.

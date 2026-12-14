@@ -1,0 +1,30 @@
+{
+  "Business": {
+    "download": "Liu_Olivia_Resume_Business.pdf",
+    "sha256": "37a8e86106635ea06c9da5de75e193d2efdaf1b33a610de5835dbad66dca7c16"
+  },
+  "Data": {
+    "download": "Liu_Olivia_Resume_Data.pdf",
+    "sha256": "2923a535dca6467f8896c32bf762027335f57884cd517d7803739349e37b9fbc"
+  },
+  "Finance": {
+    "download": "Liu_Olivia_Resume_Finance.pdf",
+    "sha256": "c9a8a8a494b8fb867c8a44ef9bc63ca3b1daa8a02fecb421890361b58e4a7495"
+  },
+  "FPA": {
+    "download": "Liu_Olivia_Resume_FP&A.pdf",
+    "sha256": "480554e1d3ecd6d5c13b310c569575faa661bba90318056da3c2ef777f771db9"
+  },
+  "Risk": {
+    "download": "Liu_Olivia_Resume_Risk.pdf",
+    "sha256": "a5a8dcce32f1511544a973c63c7be7e151f87c9a6427bf8d3182a0ed87ca8858"
+  },
+  "RiskControls": {
+    "download": "Liu_Olivia_Resume_Risk&Controls.pdf",
+    "sha256": "bc8dd7698065a39cdb8cafa3f0a65e59028c51ad050400dcff9741d2a4d59c49"
+  },
+  "Treasury": {
+    "download": "Liu_Olivia_Resume_Treasury.pdf",
+    "sha256": "14aa401648b6eba47162ce70ea382c59a7284d70f5c59cb1cfdc6875defae329"
+  }
+}

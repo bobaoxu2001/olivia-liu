@@ -54,8 +54,22 @@
     });
   }
 
+  const chooser = one("#resumes");
+  for (const button of all("[data-choose]")) {
+    button.addEventListener("click", () => chooser.showModal());
+  }
+  chooser.addEventListener("click", event => {
+    if (event.target.closest("a")) chooser.close();
+    if (event.target !== chooser) return;
+    const box = chooser.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) chooser.close();
+  });
+
   function currentKey() {
     const key = new URL(location.href).searchParams.get("focus");
+    // Existing finance/FP&A campaign links originally downloaded FP&A.
+    if (key === "fin") return "fpa";
     return Object.hasOwn(views, key) ? key : "all";
   }
 
@@ -70,9 +84,16 @@
     for (const a of routes) {
       a.href = withFocus(new URL(a.href), key);
     }
+    for (const button of all("[data-choose]")) button.hidden = Boolean(view.pdf);
     for (const a of all("[data-resume]")) {
-      a.href = `/resume/Olivia-Liu-Resume-${view.pdf}.pdf`;
-      a.title = `Download ${key === "all" ? "FP&A" : view.label} résumé (PDF)`;
+      a.hidden = !view.pdf;
+      if (!view.pdf) {
+        for (const attr of ["href", "download", "title", "aria-label"]) a.removeAttribute(attr);
+        continue;
+      }
+      a.href = view.url;
+      a.download = view.download;
+      a.title = `Download ${view.label} résumé (PDF)`;
       a.setAttribute("aria-label", a.title);
     }
   }

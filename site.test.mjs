@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
@@ -13,14 +14,26 @@ const pages = new Map([["/", home], ...projects.map(({slug}) => [
 const origin = "https://" + read("CNAME").trim();
 
 test("shared portfolio and résumé links stay compatible", () => {
-  const mapping = {all:"FPA", biz:"Business", data:"Data", fin:"FPA", risk:"Risk"};
+  const mapping = {biz:"Business", data:"Data", finance:"Finance", fpa:"FPA", risk:"Risk", controls:"RiskControls", treasury:"Treasury"};
+  const manifest = JSON.parse(read("resume/manifest.json"));
+  assert.deepEqual(Object.keys(views).sort(), ["all", ...Object.keys(mapping)].sort());
+  assert.equal(views.all.pdf, undefined);
+  assert.equal(new Set(Object.values(manifest).map(entry => entry.sha256)).size, 7);
   for (const [key, pdf] of Object.entries(mapping)) {
     const view = views[key];
     assert.equal(view.pdf, pdf);
     const file = readFileSync(new URL("resume/Olivia-Liu-Resume-" + pdf + ".pdf", import.meta.url));
     assert.equal(file.subarray(0, 5).toString(), "%PDF-");
     assert.ok(home.includes('data-focus="' + key + '"'));
-    if (key === "all") continue;
+    const hash = createHash("sha256").update(file).digest("hex");
+    assert.equal(hash, manifest[pdf].sha256);
+    const sourceName = {FPA:"FP&A", RiskControls:"Risk&Controls"}[pdf] || pdf;
+    assert.equal(view.download, "Liu_Olivia_Resume_" + sourceName + ".pdf");
+    assert.equal(view.url, "/resume/Olivia-Liu-Resume-" + pdf + ".pdf?v=" + hash.slice(0,12));
+    for (const html of pages.values()) {
+      const downloadLink = 'href="' + view.url + '" download="' + view.download.replaceAll("&", "&amp;") + '"';
+      assert.equal(html.split(downloadLink).length - 1, 2, "dialog and noscript links");
+    }
     assert.ok(view.work.length > 0 && view.work.every(slug => pages.has("/projects/" + slug + "/")));
     assert.ok(experience.some(job => job.points.some(([tags]) => tags.split(" ").includes(key))));
   }

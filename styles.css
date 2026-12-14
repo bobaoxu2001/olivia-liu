@@ -91,13 +91,35 @@ h3 { font-size: clamp(1.75rem, 2.6vw, 2.35rem); letter-spacing: -.035em; }
 .portrait { position: relative; width: min(72%, 355px); padding: 10px; background: white; justify-self: center; transform: translateX(-2%) rotate(3.5deg); box-shadow: 0 18px 42px -14px #19325040, 0 2px 7px #13294615; }
 .portrait img { object-fit: cover; object-position: 50% 36%; aspect-ratio: .88; }
 
+/* With no selected focus, the visitor chooses the PDF explicitly. */
+#resumes {
+  width: min(420px, 100% - 32px);
+  max-height: calc(100dvh - 32px);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 32px 26px 20px;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 20px 70px #0e213847;
+  overscroll-behavior: contain;
+}
+#resumes::backdrop { background: #11294475; }
+#resumes h2 { font-size: clamp(1.56rem,6vw,2rem); padding-right: 26px; }
+#resumes p { color: var(--muted); font-size: .91rem; margin: 5px 0 22px; }
+#resumes form { position: absolute; top: 16px; right: 14px; }
+#resumes button { width: 44px; height: 44px; display: grid; place-items: center; }
+#resumes :focus-visible { outline-offset: -2px; }
+#resumes a { display: flex; align-items: center; min-height: 50px; justify-content: space-between; border-top: 1px solid var(--line); font-size: 1rem; font-weight: 550; }
+#resumes a .icon, #resumes a:hover, #resumes button:hover { color: var(--accent); }
+html:has(#resumes[open]) { overflow: hidden; }
+
 /* Focus changes the content and order of the portfolio, preserving the full archive. */
 .filters { border-block: 1px solid var(--line); background: #ffffff80; }
-.filter-content { gap: clamp(35px, 6vw, 105px); }
+.filter-content { justify-content: space-between; gap: 24px; }
 .small-label { gap: .8em; color: var(--muted); }
 .small-label .icon { width: 17px; height: 17px; }
-.options { gap: clamp(26px,3.6vw,58px); }
-.options button { position: relative; height: 68px; color: var(--muted); font-size: .97rem; font-weight: 565; }
+.options { flex: 1; justify-content: space-between; max-width: 950px; gap: 14px; }
+.options button { white-space: nowrap; position: relative; height: 68px; color: var(--muted); font-size: .97rem; font-weight: 565; }
 .options button[aria-pressed="true"],.options button:hover { color: var(--accent); }
 .options button[aria-pressed="true"]::after { content: ""; position: absolute; height: 3px; bottom: -1px; left: 0; right: 0; background: currentColor; }
 #focus { display: none; }
@@ -193,8 +215,8 @@ td { text-align: right; font-weight: 600; color: var(--accent); }
 
 @media (max-width: 1100px) {
   :root { --gutter: 5vw; }
-  .filter-content { gap: 4vw; }
-  .options { gap: 3vw; }
+  .filter-content { gap: 18px; }
+  .options { gap: 12px; }
   .intro::before { left: 39%; width: 69%; }
   .portrait { width: 77%; }
   .actions { gap: 20px; }
@@ -212,7 +234,7 @@ td { text-align: right; font-weight: 600; color: var(--accent); }
   .actions a { font-size: .9rem; }
   .primary { padding-inline: 16px; gap: 10px; }
   .lede { max-width: 95%; }
-  .options { gap: 22px; }
+
   .filter-content { justify-content: space-between; gap: 12px; }
   .small-label,.meta { font-size: .7rem; letter-spacing: .08em; }
   .meta span { margin-left: .55em; padding-left: .55em; }
@@ -220,6 +242,11 @@ td { text-align: right; font-weight: 600; color: var(--accent); }
   .study-head { grid-template-columns: 1fr 41%; }
   .study-head img { aspect-ratio: 1; }
   .split { grid-template-columns: 1fr; gap: 30px; }
+}
+@media (max-width: 1030px) {
+  .filter-content { min-height: 66px; }
+  .options { display: none; }
+  #focus { display: block; font-size: 1rem; font-weight: 550; background: transparent; border: 0; color: var(--accent); max-width: 56%; min-height: 44px; }
 }
 @media (max-width: 760px) {
   :root { --bar: 64px; --gutter: max(20px, 5vw); }
@@ -246,9 +273,6 @@ td { text-align: right; font-weight: 600; color: var(--accent); }
   .lede { margin: 14px auto 0; max-width: 49ch; font-size: 1rem; line-height: 1.55; text-wrap: balance; }
   .actions { justify-content: center; gap: clamp(16px, 4.7vw, 30px); margin-top: 22px; }
   .primary { min-height: 45px; }
-  .filter-content { min-height: 66px; }
-  .options { display: none; }
-  #focus { display: block; font-size: 1rem; font-weight: 550; background: transparent; border: 0; color: var(--accent); max-width: 56%; min-height: 44px; }
   #projects .block { padding-top: 42px; }
   .section-head { margin-bottom: 24px; gap: 10px; flex-wrap: wrap; }
   .section-head h2 { font-size: clamp(2.05rem,7vw,2.65rem); }
